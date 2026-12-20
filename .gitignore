@@ -1,0 +1,19 @@
+# Local development and browser tests
+node_modules/
+.build/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.tsbuildinfo
+*.local
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
