@@ -21,6 +21,9 @@
         ><span>Bak David<small>Web & Game Developer</small></span>
       </button>
       <nav>
+        <button id="language" lang="hu" aria-label="Váltás magyar nyelvre">
+          HU
+        </button>
         <button id="fun" aria-label="Fun zone" title="Fun zone">
           <svg viewBox="0 0 24 24">
             <path d="M4 21V4h16v12H4" />
@@ -45,12 +48,12 @@
     </footer>
     <div id="touch">
       <div>
-        <button data-key="ArrowLeft">←</button
-        ><button data-key="ArrowRight">→</button>
+        <button data-key="ArrowLeft" aria-label="Steer left">←</button
+        ><button data-key="ArrowRight" aria-label="Steer right">→</button>
       </div>
       <div>
-        <button data-key="ArrowDown">↓</button
-        ><button data-key="ArrowUp">↑</button>
+        <button data-key="ArrowDown" aria-label="Reverse">↓</button
+        ><button data-key="ArrowUp" aria-label="Accelerate">↑</button>
       </div>
     </div>
     <button id="interact" hidden></button>

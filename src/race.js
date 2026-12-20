@@ -1,3 +1,4 @@
+import { t, decimal } from "./i18n.js";
 import * as T from "three";
 import { sample, project, length } from "./circuit.js";
 import { makeCar } from "./town.js";
@@ -82,7 +83,7 @@ export function createRace(scene, car, effect, visit, cheerSound) {
     const current = Math.max(0, Math.ceil(-clock));
     if (current !== count) {
       count = current;
-      message.textContent = count ? String(count) : "GO!";
+      message.textContent = count ? String(count) : t("GO!");
       effect(count ? 440 : 980, 0.28);
       if (!count) lights(0x24f274);
     }
@@ -141,7 +142,7 @@ export function createRace(scene, car, effect, visit, cheerSound) {
       finished = true;
       best = Math.min(best, clock);
       message.hidden = false;
-      message.textContent = clock <= rivalFinish ? "You win!" : "2nd place";
+      message.textContent = t(clock <= rivalFinish ? "You win!" : "2nd place");
       effect(clock <= rivalFinish ? 1180 : 420, 0.7);
       if (clock <= rivalFinish) stopCheer = cheerSound();
       speed = Math.min(speed, 10);
@@ -152,14 +153,17 @@ export function createRace(scene, car, effect, visit, cheerSound) {
     rival.visible = active && !finished;
     if (finished && clock <= rivalFinish) scene.userData.cheer(after);
     if (!active) return;
+    if (finished)
+      message.textContent = t(clock <= rivalFinish ? "You win!" : "2nd place");
+    else if (!count) message.textContent = t("GO!");
     dot("#opponent", rival.position);
     dot("#driver", car.position);
     const rank = progress >= opponent && clock <= rivalFinish ? "1st" : "2nd";
     status.textContent = finished
-      ? `${clock.toFixed(2)} s · Best ${best.toFixed(2)} s`
+      ? `${decimal(clock, 2)} s · ${t("Best")} ${decimal(best, 2)} s`
       : clock < 0
-        ? `1 lap · ${Math.round(length)} m`
-        : `${rank} · ${Math.min(99, Math.floor((100 * Math.max(0, progress)) / length))}% · ${clock.toFixed(1)} s`;
+        ? `${t("1 lap")} · ${Math.round(length)} m`
+        : `${t(rank)} · ${Math.min(99, Math.floor((100 * Math.max(0, progress)) / length))}% · ${decimal(clock, 1)} s`;
   }
   return {
     get active() {

@@ -1,3 +1,4 @@
+import { translate, t, hungarian } from "./i18n.js";
 export const $ = (s) => document.querySelector(s);
 export const stops = [
   [
@@ -93,6 +94,7 @@ const links =
 function show(html, color = "#1975c4") {
   modal.style.setProperty("--accent", color);
   article.innerHTML = html;
+  translate(article);
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   $("#close").focus();
@@ -157,7 +159,7 @@ export function details(i) {
          .split(" · ")
          .map((s) => "<span>" + s + "</span>")
          .join("")}</div>
- <section><button id="back">Map</button><button id="next">Next · ${stops[order[n]][0]} →</button></section>`
+ <section><button id="back">Map</button><button id="next">${hungarian() ? "Következő" : "Next"} · ${t(stops[order[n]][0])} →</button></section>`
      : links
  }</div>`,
     stops[i][5],
@@ -177,7 +179,7 @@ export function setup(jump, reset, position) {
  <ellipse cx="-9" cy="7" rx="5.6" ry="3.8" fill="#59c7ee"/>
  <ellipse cx="25" cy="8" rx="8" ry="6" fill="#59c7ee"/>
  <circle fill="#ee392a" stroke="white" stroke-width=".6" cx="${x}" cy="${z}" r="1.7"/></svg>
- ${stops.map(([name, , , x, z, color], i) => `<button style="left:${50 + x}%;top:${(30 + z) / 0.7}%;background:${color}" data-go="${i}" aria-label="Visit ${name}">${number(i)}</button>`).join("")}</div>`;
+ ${stops.map(([name, , , x, z, color], i) => `<button style="left:${50 + x}%;top:${(30 + z) / 0.7}%;background:${color}" data-go="${i}" aria-label="${hungarian() ? t(name) + " – odaugrás" : "Visit " + name}">${number(i)}</button>`).join("")}</div>`;
   }
   $("#close").onclick = () => modal.close();
   modal.onclick = (e) => {

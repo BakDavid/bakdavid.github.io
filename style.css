@@ -911,3 +911,113 @@ section a {
     animation: none;
   }
 }
+@font-face {
+  font-family: Fredoka;
+  src: url(fonts/fredoka-latin-ext-600-normal.woff2);
+  unicode-range: U+0100-024F;
+}
+@font-face {
+  font-family: Nunito;
+  src: url(fonts/nunito-sans-latin-ext-600-normal.woff2);
+  unicode-range: U+0100-024F;
+}
+#language {
+  font-size: 16px;
+  letter-spacing: 0.03em;
+}
+:lang(hu) #result {
+  max-width: 95vw;
+  white-space: normal;
+  text-align: center;
+  width: max-content;
+}
+html[lang="hu"] #interact {
+  max-width: 96vw;
+  font-size: 16px;
+}
+html[lang="hu"] .row button:first-child {
+  padding-left: 0;
+}
+html[lang="hu"] #next {
+  font-size: 15px;
+}
+@media (max-width: 720px) {
+  #language {
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  #profile small,
+  #map svg {
+    display: none;
+  }
+  nav {
+    gap: 5px;
+  }
+}
+@media (max-width: 410px) {
+  #avatar {
+    display: none;
+  }
+  #profile {
+    padding: 0 10px;
+    height: 40px;
+  }
+  #map {
+    padding: 0 9px;
+  }
+  nav button {
+    width: 35px;
+    height: 35px;
+  }
+}
+@media (max-width: 345px) {
+  #profile {
+    font-size: 15px;
+    padding: 0 7px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    width: 32px;
+    height: 32px;
+  }
+  #map {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1200px) {
+  .racing header {
+    display: none;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 410px) {
+  #avatar {
+    display: block;
+    width: 32px;
+  }
+  #profile {
+    padding-left: 4px;
+    gap: 4px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  html[lang="hu"] .body:has(#atlas) section button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  html[lang="hu"] .row button {
+    font-size: 14px;
+    gap: 4px;
+  }
+  html[lang="hu"] #next {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  html[lang="hu"] .hero h1 {
+    font-size: 21px;
+  }
+}

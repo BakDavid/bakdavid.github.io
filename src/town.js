@@ -4,6 +4,7 @@ import {
   accessPoints,
   onApproach,
 } from "./circuit.js";
+import { hungarian, onLanguage } from "./i18n.js";
 import * as T from "three";
 import { stops, route } from "./ui.js";
 const cube = new T.BoxGeometry(),
@@ -855,7 +856,16 @@ function signage() {
       const offset = (i - 4) * 6.36 * s;
       const x = offset * Math.cos(yaw) - 0.05,
         depth = z - offset * Math.sin(yaw);
-      prop(x, depth, 5 * s, s * 8, 0.56, 1.3, "letter").angle = yaw;
+      const letter = prop(x, depth, 5 * s, s * 8, 0.56, 1.3, "letter");
+      letter.angle = yaw;
+      // The acute accents move with their letters when the sign is knocked over.
+      if (text === "PORTFOLIO" && (i === 5 || i === 8)) {
+        group = letter.mesh = new T.Group();
+        box(ink, 0.05, 2.4, 0, 0.49, 0.21, 0.46, 0, 0.65);
+        box(color, 0.05, 2.4, 0.26, 0.45, 0.17, 0.11, 0, 0.65);
+        group = null;
+        onLanguage(() => (letter.mesh.visible = hungarian()));
+      }
       rows.forEach((bits, j) => {
         for (let k = 0; k < 5; k++)
           if (bits & (16 >> k)) {

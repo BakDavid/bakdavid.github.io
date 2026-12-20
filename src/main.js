@@ -1,3 +1,4 @@
+import { translate, onLanguage, t, hungarian, decimal } from "./i18n.js";
 import { createRace } from "./race.js";
 import { bowling } from "./bowling.js";
 import * as T from "three";
@@ -27,7 +28,7 @@ function updateSound() {
     '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z ' +
     (enabled ? "M16 9q3 3 0 6m3-9q6 6 0 12" : "M16 9l5 6m0-6-5 6") +
     '"/></svg>';
-  sound.setAttribute("aria-label", enabled ? "Mute sound" : "Turn sound on");
+  sound.setAttribute("aria-label", t(enabled ? "Mute sound" : "Turn sound on"));
 }
 function unlock() {
   if (!enabled || !window.AudioContext) return;
@@ -93,7 +94,7 @@ function hit(speed) {
     lastHit = ctx.currentTime;
   }
 }
-updateSound();
+onLanguage(updateSound);
 window.addEventListener("keydown", unlock);
 window.addEventListener("pointerdown", unlock);
 sound.onclick = () => {
@@ -158,16 +159,23 @@ function init() {
     tag.style.setProperty("--color", color);
     tag.innerHTML = `<b>${number(i)}</b>${name}`;
     tag.onclick = () => details(i);
+    translate(tag, true);
     world.append(tag);
     return tag;
   });
   const markers = stops.map(([name], i) => {
     const mark = document.createElement("button");
     mark.className = "padMarker";
-    mark.setAttribute("aria-label", "Explore " + name);
+    onLanguage(() =>
+      mark.setAttribute(
+        "aria-label",
+        hungarian() ? t(name) + " megtekintése" : "Explore " + name,
+      ),
+    );
     mark.innerHTML =
       '<svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg><span>Explore</span>';
     mark.onclick = () => details(i);
+    translate(mark, true);
     world.append(mark);
     return mark;
   });
@@ -204,9 +212,15 @@ function init() {
   $("#rerack").onclick = () => park(-2);
   const previous = new T.Vector3();
   const result = $("#result");
-  let timeout;
+  let timeout, renderNotice;
+  onLanguage(() => {
+    dirty = true;
+    delete prompt.dataset.index;
+    if (renderNotice && !result.hidden) result.textContent = renderNotice();
+  });
   function notify(message) {
-    result.textContent = message;
+    renderNotice = typeof message === "function" ? message : () => t(message);
+    result.textContent = renderNotice();
     result.hidden = false;
     clearTimeout(timeout);
     timeout = setTimeout(() => (result.hidden = true), 2800);
@@ -259,12 +273,10 @@ function init() {
         if (takeoff) {
           const distance = Math.hypot(p.x - takeoff.x, p.z - takeoff.z);
           best = Math.max(distance, best);
+          const ring = through;
           notify(
-            (through ? "★ Ring!  " : "") +
-              distance.toFixed(1) +
-              " m  ·  Best " +
-              best.toFixed(1) +
-              " m",
+            () =>
+              `${ring ? t("★ Ring!") + " " : ""}${decimal(distance, 1)} m · ${t("Best")} ${decimal(best, 1)} m`,
           );
           takeoff = null;
         }
@@ -510,11 +522,14 @@ function init() {
     if (race.atGrid(p)) {
       prompt.hidden = false;
       prompt.dataset.index = "race";
-      prompt.innerHTML = "<kbd>E</kbd> Start race";
+      prompt.innerHTML = "<kbd>E</kbd> " + t("Start race");
     }
     if (near >= 0 && prompt.dataset.index !== String(near)) {
       prompt.dataset.index = near;
-      prompt.innerHTML = "<kbd>E</kbd> Explore " + stops[near][0];
+      prompt.innerHTML =
+        "<kbd>E</kbd> " +
+        (hungarian() ? "Megnyitás · " : "Explore ") +
+        t(stops[near][0]);
     }
     renderer.render(scene, camera);
   }
@@ -558,6 +573,7 @@ try {
   park = (i) => (i >= 0 ? details(i) : $("#map").click());
   document.body.classList.add("directory");
   world.innerHTML = '<button class="primary">Browse my experience</button>';
+  translate(world, true);
   world.firstChild.onclick = () => $("#map").click();
   $("#map").click();
 }

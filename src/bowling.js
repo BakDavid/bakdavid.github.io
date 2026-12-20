@@ -1,3 +1,4 @@
+import { t, onLanguage } from "./i18n.js";
 import { props } from "./town.js";
 
 // Keep credit for fallen or displaced pins across passes until the rack is reset.
@@ -20,7 +21,7 @@ export function bowling(chime) {
   function celebrate() {
     burst.hidden = false;
     hideTimer = setTimeout(() => (burst.hidden = true), 2300);
-    burst.textContent = "STRIKE!";
+    burst.textContent = t("STRIKE!");
     for (let i = 0; i < 42; i++) {
       const piece = document.createElement("i");
       piece.style.setProperty(
@@ -55,10 +56,17 @@ export function bowling(chime) {
     }
     if (down.size === before) return;
     score.textContent = down.size + " / " + pins.length;
-    label.textContent = down.size === pins.length ? "Strike!" : "Pins down";
+    updateLabel();
     if (down.size === pins.length) celebrate();
   }
+  function updateLabel() {
+    label.textContent = down.size
+      ? t(down.size === pins.length ? "Strike!" : "Pins down")
+      : "Bowling";
+    if (!burst.hidden) burst.firstChild.data = t("STRIKE!");
+  }
   reset();
+  onLanguage(updateLabel);
   return {
     reset,
     update,

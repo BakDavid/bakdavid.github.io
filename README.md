@@ -70,6 +70,10 @@ Open `index.html` directly after stopping the server. Try the following checks b
 - [ ] Start a race and check that free driving resumes after the finish.
 - [ ] Test the touch controls on a narrow screen and mute the audio.
 
+## Language
+
+Choose **HU** in the top bar for Hungarian or **EN** for English. Switching keeps your position and score. English is the default, and the browser remembers your choice when local storage is available.
+
 ## Controls
 
 | Action | Keyboard | Touch or pointer |
@@ -96,6 +100,7 @@ Sound is enabled by default and starts after your first interaction. Use the spe
 
 | File | What to change |
 | --- | --- |
+| [src/i18n.js](src/i18n.js) | Hungarian translations and language preferences. Match the English keys to the UI copy. |
 | [src/ui.js](src/ui.js) | Roles, dates, map order, education, certificates, portrait and contact links |
 | [src/town.js](src/town.js) | Buildings, parking pads, terrain, trees, title letters, car and stunt area |
 | [src/main.js](src/main.js) | Controls, camera, driving, jumps, sound and interaction prompts |
