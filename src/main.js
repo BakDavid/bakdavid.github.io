@@ -1,8 +1,9 @@
+import { opening } from "./opening.js";
 import { createRace } from "./race.js";
 import { bowling } from "./bowling.js";
 import * as T from "three";
 import { dynamics } from "./physics.js";
-import { town, makeCar, walls, pads, tracks, ponds } from "./town.js";
+import { town, makeCar, walls, pads, tracks, ponds, props } from "./town.js";
 import { $, setup, details, stops, number } from "./ui.js";
 
 const world = $("#world"),
@@ -106,7 +107,16 @@ sound.onclick = () => {
 };
 
 function init() {
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
+  const lowPower =
+    navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let buildings = reduced.matches ? null : new Map();
+  let intro = null;
+  const renderer = new T.WebGLRenderer({
+    antialias: !lowPower,
+    alpha: false,
+    powerPreference: "low-power",
+  });
   world.append(renderer.domElement);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -124,12 +134,14 @@ function init() {
     near: 1,
     far: 110,
   });
-  sun.shadow.mapSize.set(2048, 2048);
+  const resolution = lowPower ? 1024 : 2048;
+  sun.shadow.mapSize.set(resolution, resolution);
   sun.shadow.normalBias = 0.025;
   sun.shadow.bias = -0.00015;
   sun.shadow.radius = 2;
   scene.add(sun, sun.target);
-  const contact = town(scene);
+  const contact = town(scene, buildings);
+  if (buildings) document.body.classList.add("opening");
   const car = makeCar();
   location = car.position;
   scene.add(car);
@@ -178,6 +190,7 @@ function init() {
   const keys = new Set(),
     focus = new T.Vector3(),
     v = new T.Vector3();
+  const pixelRatio = Math.min(lowPower ? 1 : 1.5, devicePixelRatio);
   function resize() {
     const ratio = innerWidth / innerHeight,
       w = Math.max(44, Math.min(64, ratio * 42), ratio * 35);
@@ -186,7 +199,9 @@ function init() {
     camera.top = w / ratio / 2;
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio));
+    renderer.setPixelRatio(
+      buildings || intro ? Math.min(pixelRatio, 1) : pixelRatio,
+    );
     renderer.setSize(innerWidth, innerHeight);
     dirty = true;
   }
@@ -288,6 +303,7 @@ function init() {
     keys.clear();
   }
   park = (i) => {
+    finishIntro();
     race.exit();
     if (i === -3) {
       place(107, 26, 0);
@@ -434,7 +450,7 @@ function init() {
     physics.step(dt, angle, previous);
     lane.update();
   }
-  function draw() {
+  function draw(now) {
     const p = car.position;
     physics.draw();
     lane.display(p);
@@ -458,6 +474,12 @@ function init() {
     camera.updateMatrixWorld();
     sun.target.position.copy(focus);
     sun.position.copy(focus).add(v.set(-26, 45, 19));
+    if (buildings) {
+      intro = opening(renderer, camera, buildings, props, lowPower);
+      buildings = null;
+      intro.render(now, scene);
+      return;
+    }
     near = -1;
     stops.forEach(([name, , , x, z], i) => {
       const tag = tags[i];
@@ -518,10 +540,43 @@ function init() {
     }
     renderer.render(scene, camera);
   }
+  const skip = new AbortController();
+  function finishIntro() {
+    if (!buildings && !intro) return;
+    buildings = null;
+    intro?.finish();
+    intro = null;
+    skip.abort();
+    document.body.classList.remove("opening");
+    if (renderer.getPixelRatio() !== pixelRatio)
+      renderer.setPixelRatio(pixelRatio);
+    dirty = true;
+  }
+  if (buildings) {
+    const options = { capture: true, signal: skip.signal };
+    window.addEventListener("pointerdown", finishIntro, options);
+    window.addEventListener("keydown", finishIntro, options);
+    reduced.addEventListener("change", finishIntro, options);
+  }
   let last = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (buildings || intro) {
+      if (modal.open) finishIntro();
+      else if (buildings) {
+        draw(now);
+        dirty = false;
+        requestAnimationFrame(frame);
+        return;
+      } else if (intro) {
+        if (intro.render(now, scene)) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        finishIntro();
+      }
+    }
     if (modal.open) {
       keys.clear();
       if (!air) speed = 0;
@@ -553,6 +608,7 @@ function init() {
 try {
   init();
 } catch (error) {
+  document.body.classList.remove("opening");
   console.error(error);
   // Keep every portfolio entry accessible when WebGL is unavailable.
   park = (i) => (i >= 0 ? details(i) : $("#map").click());

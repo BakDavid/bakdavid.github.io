@@ -10,6 +10,8 @@ Explore my work in web and game development from the driver’s seat of a little
 
 **Just want to drive?** Open [index.html](index.html) from a local copy of the project. The compiled JavaScript and fonts are included, so the town works offline without installing anything.
 
+Tap, click or press a key to skip the opening. The town opens immediately if you’ve enabled reduced motion on your device.
+
 1. Hold **W** or **↑** to drive toward Astrocade.
 2. Park on the yellow square beneath the bouncing arrow.
 3. Press **E** or tap **Explore** to open the experience. Press **Esc** or select **×** to close it.
@@ -97,6 +99,7 @@ Sound is enabled by default and starts after your first interaction. Use the spe
 | File | What to change |
 | --- | --- |
 | [src/ui.js](src/ui.js) | Roles, dates, map order, education, certificates, portrait and contact links |
+| [src/opening.js](src/opening.js) | Tree growth, building arrivals, falling letters and animation timing |
 | [src/town.js](src/town.js) | Buildings, parking pads, terrain, trees, title letters, car and stunt area |
 | [src/main.js](src/main.js) | Controls, camera, driving, jumps, sound and interaction prompts |
 | [src/physics.js](src/physics.js) | Collisions, object weight, impacts and distant trees |

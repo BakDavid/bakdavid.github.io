@@ -34,7 +34,8 @@ const lots = stops.map(([name, , , x, z]) =>
   frame(x, z, name === "Anitya" ? 0.86 : 0),
 );
 export const pads = lots.map((lot) => frame(...lot.point(0, 6.6), lot.yaw));
-let site = null;
+let site = null,
+  section = null;
 const road = new T.CatmullRomCurve3(
   route.map(([x, z]) => new T.Vector3(x, 0, z)),
   true,
@@ -58,9 +59,9 @@ function prop(x, z, w, h, d, mass, kind) {
 }
 function shade(x, z, w, d) {
   if (site && !owner) [x, z] = site.point(x, z);
-  shadows.push([x, z, w, d, site?.yaw || 0]);
+  shadows.push([x, z, w, d, site?.yaw || 0, owner ? null : site]);
 }
-function groundShadows(scene) {
+function groundShadows(scene, buildings) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 64;
   const c = canvas.getContext("2d"),
@@ -87,6 +88,10 @@ function groundShadows(scene) {
     ),
   );
   mesh.frustumCulled = false;
+  if (buildings)
+    shadows.forEach((entry, i) => {
+      if (entry[5]) buildings.get(entry[5]).push({ mesh, i });
+    });
   for (const p of props) p.shadowMesh = mesh;
   scene.add(mesh);
   return new T.Mesh(geometry, material);
@@ -122,7 +127,15 @@ function shape(g, c, x, y, z, w, h, d, ry = 0, rz = 0) {
   }
   obj.updateMatrix();
   if (!batches.has(g)) batches.set(g, []);
-  batches.get(g).push([obj.matrix.clone(), new T.Color(c), owner]);
+  batches
+    .get(g)
+    .push([
+      obj.matrix.clone(),
+      new T.Color(c),
+      owner,
+      section ? site : null,
+      section,
+    ]);
 }
 const box = (...a) => shape(cube, ...a),
   cyl = (...a) => shape(round, ...a);
@@ -249,6 +262,7 @@ function building([name, , , , , color], i) {
     for (let b of [-0.42, 0.42])
       box(ink, x + a * 0.56, 0.12, pad + b, 1.48, 0.025, 0.36, -a * 0.59);
   }
+  section = "body";
   if (i === 6) {
     // Brick lecture hall with a mortarboard and gold tassel.
     box(0xc95b3b, x, 2.1, z, 8.8, 4.2, 6);
@@ -263,6 +277,7 @@ function building([name, , , , , color], i) {
         box(white, x + i, y, z + 3.46, 0.78, 0.28, 0.78);
     }
     box(white, x, 4.46, z + 0.28, 9.52, 0.47, 7.56);
+    section = "roof";
     cyl(ink, x, 5.25, z, 3.26, 1.2, 3.26);
     box(0x263967, x, 5.97, z, 5.3, 0.28, 5.3, 0.62);
     cyl(gold, x, 6.18, z, 0.54, 0.18, 0.54);
@@ -310,12 +325,14 @@ function building([name, , , , , color], i) {
   box(white, x, h, z, 9.21, 0.25, 6.75);
   box(office ? 0xb7c5c6 : accent, x, h + 0.19, z, 8.72, 0.15, 6.23);
   if (office) {
+    section = "roof";
     for (let k of [-2.7, -0.9, 1.8]) {
       box(0xe4e9e9, x + k, h + 0.58, z - 0.95, 1.42, 0.87, 1.69);
       cyl(ink, x + k, h + 1.03, z - 0.95, 1, 0.06, 1);
       for (let j = -2; j <= 2; j++)
         box(0x8799aa, x + k + j * 0.2, h + 1.075, z - 0.95, 0.07, 0.04, 0.79);
     }
+    section = "body";
     box(accent, x, 4.55, z + 3.43, 3.5, 4.69, 0.45);
     box(white, x, 2.44, z + 3.76, 3.98, 0.32, 1.57);
     for (let a of [-1, 1])
@@ -343,6 +360,7 @@ function building([name, , , , , color], i) {
       box(ink, x + a * 3.47, 1.35, z + 3.92, 0.68, 0.71, 0.12);
       box(gold, x + a * 3.47, 1.98, z + 3.93, 0.62, 0.18, 0.1);
     }
+    section = "roof";
     const sprite =
       i === 1
         ? [
@@ -685,11 +703,13 @@ function toy(x, z, c, traffic = false) {
   owner = null;
   group = null;
 }
-export function town(scene) {
+export function town(scene, buildings) {
   landscape(scene);
   stops.forEach((stop, i) => {
     site = lots[i];
+    buildings?.set(site, []);
     building(stop, i);
+    section = null;
     site = null;
   });
   signage();
@@ -704,7 +724,8 @@ export function town(scene) {
     for (const [g, list] of batches) {
       const mesh = new T.InstancedMesh(g, mat, list.length);
       mesh.frustumCulled = staticOnly;
-      list.forEach(([m, c, p], i) => {
+      list.forEach(([m, c, p, lot, layer], i) => {
+        if (lot && !p) buildings?.get(lot).push({ mesh, i, layer });
         if (p)
           p.parts.push({
             mesh,
@@ -789,7 +810,7 @@ export function town(scene) {
       grass.instanceMatrix.needsUpdate = true;
     };
   }
-  return groundShadows(scene);
+  return groundShadows(scene, buildings);
 }
 export function makeCar(paint = red) {
   group = new T.Group();
