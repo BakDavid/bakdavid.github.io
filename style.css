@@ -60,15 +60,12 @@ button:active {
 header,
 nav,
 footer,
-#touch,
-#touch div,
 section {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-header,
-#touch {
+header {
   position: fixed;
   inset: 26px 30px auto;
   justify-content: space-between;
@@ -159,13 +156,49 @@ kbd:last-child {
 }
 #touch {
   display: none;
-  top: auto;
-  bottom: 22px;
+  position: fixed;
+  z-index: 3;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: clamp(112px, 33vmin, 144px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #19294188;
+  box-shadow:
+    0 4px #19294144,
+    inset 0 3px 8px #19294155;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-#touch button {
-  width: 56px;
-  height: 56px;
-  font-size: 30px;
+#touch svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: white;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#touch div {
+  width: 46%;
+  aspect-ratio: 1;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #ffda46;
+  box-shadow:
+    inset 0 -5px #efad28,
+    0 4px 6px #19294177;
+  pointer-events: none;
+  transition: transform 120ms ease-out;
+}
+#touch.active div {
+  transition: none;
 }
 #interact {
   bottom: 105px;
@@ -249,8 +282,7 @@ article a {
 }
 @media (pointer: coarse), (max-width: 680px) {
   #touch {
-    display: flex;
-    inset: auto 12px 18px;
+    display: grid;
   }
   footer {
     display: none;
@@ -520,8 +552,13 @@ section a {
 .directory :is(footer, #touch, #help, #sound, #reset) {
   display: none;
 }
-#touch button:active {
-  background: #ffda46;
+@media (max-width: 580px) {
+  #interact {
+    bottom: calc(
+      clamp(112px, 33vmin, 144px) + max(20px, env(safe-area-inset-bottom)) +
+        16px
+    );
+  }
 }
 #result {
   position: fixed;

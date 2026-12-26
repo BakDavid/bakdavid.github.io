@@ -187,11 +187,62 @@ function init() {
     angle = 0,
     near = -1,
     dirty = true;
+  const stick = $("#touch"),
+    knob = stick.querySelector("div");
+  let pointer = null,
+    centerX,
+    centerY,
+    radius,
+    throttle = 0,
+    steering = 0;
+  function releaseStick() {
+    if (pointer === null) return;
+    const id = pointer;
+    pointer = null;
+    throttle = steering = 0;
+    stick.classList.remove("active");
+    knob.style.transform = "";
+    if (stick.hasPointerCapture(id)) stick.releasePointerCapture(id);
+  }
+  function moveStick(e) {
+    if (e.pointerId !== pointer) return;
+    const x = e.clientX - centerX,
+      y = e.clientY - centerY;
+    const limit = Math.max(radius, Math.hypot(x, y));
+    const dx = x / limit,
+      dy = y / limit;
+    knob.style.transform = `translate(${dx * radius}px,${dy * radius}px)`;
+    // Independent dead zones keep straight driving steady with a thumb.
+    steering = -Math.sign(dx) * Math.max(0, (Math.abs(dx) - 0.16) / 0.84);
+    throttle = -Math.sign(dy) * Math.max(0, (Math.abs(dy) - 0.14) / 0.86);
+  }
+  stick.oncontextmenu = (e) => e.preventDefault();
+  stick.onpointerdown = (e) => {
+    if (pointer !== null || e.button !== 0 || modal.open) return;
+    e.preventDefault();
+    const rect = stick.getBoundingClientRect();
+    centerX = rect.left + rect.width / 2;
+    centerY = rect.top + rect.height / 2;
+    radius = rect.width * 0.27;
+    stick.setPointerCapture(e.pointerId);
+    pointer = e.pointerId;
+    stick.classList.add("active");
+    moveStick(e);
+  };
+  stick.onpointermove = moveStick;
+  stick.onpointerup =
+    stick.onpointercancel =
+    stick.onlostpointercapture =
+      (e) => {
+        if (e.pointerId === pointer) releaseStick();
+      };
+  document.addEventListener("visibilitychange", releaseStick);
   const keys = new Set(),
     focus = new T.Vector3(),
     v = new T.Vector3();
   const pixelRatio = Math.min(lowPower ? 1 : 1.5, devicePixelRatio);
   function resize() {
+    releaseStick();
     const ratio = innerWidth / innerHeight,
       w = Math.max(44, Math.min(64, ratio * 42), ratio * 35);
     camera.right = w / 2;
@@ -301,6 +352,7 @@ function init() {
     speed = 0;
     dirty = true;
     keys.clear();
+    releaseStick();
   }
   park = (i) => {
     finishIntro();
@@ -371,16 +423,10 @@ function init() {
   };
   window.onkeyup = (e) => keys.delete(e.code);
   window.onblur = () => {
+    releaseStick();
     keys.clear();
     speed = 0;
   };
-  document.querySelectorAll("[data-key]").forEach((b) => {
-    b.onpointerdown = (e) => {
-      b.setPointerCapture(e.pointerId);
-      keys.add(b.dataset.key);
-    };
-    b.onlostpointercapture = () => keys.delete(b.dataset.key);
-  });
   const clamp = T.MathUtils.clamp;
   function contain(p, r) {
     for (const [x, z, w, d] of ponds) {
@@ -408,8 +454,10 @@ function init() {
   function step(dt) {
     if (!race.tick(dt)) return;
     const held = (a, b) => Number(keys.has(a) || keys.has(b));
-    const drive = held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown"),
-      steer = held("KeyA", "ArrowLeft") - held("KeyD", "ArrowRight");
+    const drive =
+        throttle || held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown"),
+      steer =
+        steering || held("KeyA", "ArrowLeft") - held("KeyD", "ArrowRight");
     previous.copy(car.position);
     if (!air) {
       if (drive)
@@ -578,6 +626,7 @@ function init() {
       }
     }
     if (modal.open) {
+      releaseStick();
       keys.clear();
       if (!air) speed = 0;
     }
@@ -592,7 +641,13 @@ function init() {
     if (
       dirty ||
       (!modal.open &&
-        (speed || keys.size || air || race.active || physics.active()))
+        (speed ||
+          throttle ||
+          steering ||
+          keys.size ||
+          air ||
+          race.active ||
+          physics.active()))
     ) {
       if (!modal.open) {
         const n = Math.max(1, Math.ceil(dt * 90));

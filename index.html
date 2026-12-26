@@ -43,15 +43,11 @@
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span
       ><span><kbd>E</kbd> Interact</span>
     </footer>
-    <div id="touch">
-      <div>
-        <button data-key="ArrowLeft">←</button
-        ><button data-key="ArrowRight">→</button>
-      </div>
-      <div>
-        <button data-key="ArrowDown">↓</button
-        ><button data-key="ArrowUp">↑</button>
-      </div>
+    <div id="touch" role="group" aria-label="Driving joystick. Drag up or down to drive and sideways to steer.">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M45 13l5-5 5 5M45 87l5 5 5-5M13 45l-5 5 5 5M87 45l5 5-5 5" />
+      </svg>
+      <div></div>
     </div>
     <button id="interact" hidden></button>
     <div id="bowling" hidden>

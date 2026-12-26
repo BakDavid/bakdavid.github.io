@@ -222,7 +222,7 @@ export function setup(jump, reset, position) {
   $("#help").onclick = () =>
     show(
       hero("?", "How to play", "Follow stops 1–5") +
-        '<div class="body"><p>Drive with WASD or the arrows. Release the accelerator to slow down.</p><p>Park on a yellow square and press E or tap the prompt. Knock over trees, bricks and letters.</p><p>Choose Race on the map for a one-lap duel against the blue car. Follow the yellow arrows. Use the flag for ramps. Choose Bowling on the map and knock or push all ten pins out of position for a strike. Take as many passes as you like. Reset everything from the map.</p><button class="primary" id="play">Got it</button></div>',
+        '<div class="body"><p>Drag the joystick up to drive, down to reverse and sideways to steer. Release to slow down. On a keyboard, use WASD or the arrow keys.</p><p>Park on a yellow square and press E or tap the prompt. Knock over trees, bricks and letters.</p><p>Choose Race on the map for a one-lap duel against the blue car. Follow the yellow arrows. Use the flag for ramps. Choose Bowling on the map and knock or push all ten pins out of position for a strike. Take as many passes as you like. Reset everything from the map.</p><button class="primary" id="play">Got it</button></div>',
     );
   modal.addEventListener("click", (e) => {
     if (e.target.id === "study") education();

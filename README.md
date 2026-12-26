@@ -76,9 +76,9 @@ Open `index.html` directly after stopping the server. Try the following checks b
 
 | Action | Keyboard | Touch or pointer |
 | --- | --- | --- |
-| Accelerate and reverse | **W** / **S** or **↑** / **↓** | Hold **↑** or **↓** |
-| Steer | **A** / **D** or **←** / **→** | Hold **←** or **→** |
-| Slow down | Release the drive key | Release the accelerator |
+| Accelerate and reverse | **W** / **S** or **↑** / **↓** | Drag the joystick up or down |
+| Steer | **A** / **D** or **←** / **→** | Drag sideways or diagonally while driving |
+| Slow down | Release the drive key | Let go of the joystick |
 | Explore a stop | **E** on a yellow square | Tap the arrow, building name or **Explore** |
 | Close a panel | **Esc** | Select **×** |
 
